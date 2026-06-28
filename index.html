@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neon Era Test - V.11.9</title>
+<style>
+:root {
+  --bg1:#0a0a0a; --bg2:#1a0a1a; --card:#111; --border:#333; --text:#f5f5f5; --muted:#888;
+  --pink:#ff2a8f; --blue:#2adfff; --yellow:#ffe600; --green:#2aff8f; --red:#ff4a2a;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+body {
+  font-family:'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+  background:radial-gradient(1200px 600px at 10% -10%, #1a0a1a, transparent),
+             radial-gradient(800px 400px at 110% 110%, #0a1a1a, transparent),
+             linear-gradient(180deg, var(--bg1), var(--bg2));
+  color:var(--text); min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:16px;
+}
+.app {
+  width:100%; max-width:560px; background:#0c0c0c; border:1px solid var(--border); border-radius:20px;
+  box-shadow:0 0 40px rgba(255,255,255,.03), inset 0 0 0 1px rgba(255,255,255,.02);
+  padding:24px; position:relative; overflow:hidden;
+}
+.app::before { content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%;
+  background:conic-gradient(from 0deg, transparent, var(--pink), transparent, var(--blue), transparent);
+  opacity:.05; animation:spin 20s linear infinite; z-index:0;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+h1 { font-size:clamp(20px, 4vw, 28px); margin-bottom:8px; font-weight:800; letter-spacing:.5px; position:relative; }
+.sub { color:var(--muted); margin-bottom:20px; font-size:14px; position:relative; }
+.screen { display:none; position:relative; z-index:1; }
+.screen.active { display:block; animation:fadeIn.4s ease; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+.btn {
+  width:100%; padding:14px 16px; border-radius:12px; border:1px solid var(--border);
+  background:#151515; color:var(--text); font-size:16px; font-weight:700; cursor:pointer;
+  transition:.2s; position:relative; overflow:hidden;
+}
+.btn:hover { transform:translateY(-2px); border-color:#444; }
+.btn.primary {
+  background:linear-gradient(90deg, var(--pink), var(--blue)); border:none;
+  box-shadow:0 8px 20px rgba(42,223,255,.2);
+}
+.btn.primary:hover { box-shadow:0 12px 30px rgba(42,223,255,.3); }
+.option {
+  display:block; width:100%; text-align:left; padding:14px 16px; margin:10px 0; border-radius:12px;
+  background:#151515; border:1px solid var(--border); color:var(--text); font-size:15px; cursor:pointer;
+  transition:.15s; position:relative;
+}
+.option:hover { background:#1a1a1a; border-color:#444; transform:translateX(4px); }
+.option:active { transform:scale(.98); }
+.qhead { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.progress { height:6px; background:#1a1a1a; border-radius:99px; overflow:hidden; margin-bottom:16px; }
+.bar { height:100%; width:0%; background:linear-gradient(90deg, var(--pink), var(--blue), var(--yellow));
+  transition:width.3s ease; }
+.result-card {
+  border:1px solid var(--border); border-radius:16px; padding:20px; background:#0f0f0f;
+  text-align:center; position:relative; overflow:hidden;
+}
+.result-card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px;
+  background:var(--color); box-shadow:0 0 20px var(--color); }
+.result-icon { font-size:48px; margin-bottom:8px; filter:drop-shadow(0 0 10px var(--color)); }
+.result-card h2 { margin-bottom:4px; font-size:24px; }
+.slogan { color:var(--color); font-weight:800; font-size:16px; margin-bottom:12px; text-shadow:0 0 10px var(--color); }
+.result-card p { color:#ccc; line-height:1.6; margin-bottom:16px; }
+.outro-text { font-size:14px; color:var(--muted); font-style:italic; margin-top:12px; }
+.pink { --color:var(--pink); }
+.blue { --color:var(--blue); }
+.yellow { --color:var(--yellow); }
+.green { --color:var(--green); }
+.red { --color:var(--red); }
+.footer { margin-top:16px; text-align:center; color:var(--muted); font-size:12px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="start" class="screen active">
+    <h1>NEON ERA TEST ✨</h1>
+    <div class="sub">10 คำถาม สู่แสงของคุณในยุค Neon</div>
+    <button class="btn primary" onclick="startQuiz()">เริ่มทดสอบ</button>
+    <div class="footer">V.11.9 Fair Random Tie</div>
+  </div>
+
+  <div id="quiz" class="screen">
+    <div class="qhead">
+      <div id="qnum" style="color:var(--muted); font-size:14px;">ข้อ 1/10</div>
+    </div>
+    <div class="progress"><div id="bar" class="bar"></div></div>
+    <div id="qtext" style="font-size:18px; font-weight:700; margin-bottom:16px;"></div>
+    <div id="options"></div>
+  </div>
+
+  <div id="result" class="screen"></div>
+</div>
+
+<script>
+const questions = [
+  { q:"เจอโจทย์ใหม่ คุณจะเริ่มยังไง?", a:[{k:"a",t:"จินตนาการภาพใหญ่ก่อน"},{k:"b",t:"วางแผนสเต็ป 1-2-3"},{k:"c",t:"ลองทำเลย เดี๋ยวรู้เอง"},{k:"d",t:"หาดีไซน์/เรฟมาสวยๆ"},{k:"e",t:"ชวนทีมมาคุยก่อน"}] },
+  { q:"ตอนมีเวลา 1 ชม.ว่าง คุณเลือก?", a:[{k:"a",t:"คิดคอนเซปต์โปรเจกต์ใหม่"},{k:"b",t:"จัดตาราง/To-do List"},{k:"c",t:"ทำของที่ค้างให้เสร็จ"},{k:"d",t:"แต่งรูป/จัด Moodboard"},{k:"e",t:"โทรหาเพื่อน/อัปสตอรี่"}] },
+  { q:"ถ้างานพลาด คุณรับมือแบบไหน?", a:[{k:"a",t:"เปลี่ยนมุมมอง หาไอเดียใหม่"},{k:"b",t:"เช็คจุดผิด แล้วแก้ระบบ"},{k:"c",t:"ลุยแก้หน้างานทันที"},{k:"d",t:"ทำใหม่ให้สวยกว่าเดิม"},{k:"e",t:"ปรึกษา/ขอโทษคนอื่นก่อน"}] },
+  { q:"สิ่งที่คุณภูมิใจที่สุดคือ?", a:[{k:"a",t:"ไอเดียที่ไม่มีใครคิด"},{k:"b",t:"ระบบที่เป๊ะและยั่งยืน"},{k:"c",t:"งานที่ทำเสร็จทันเวลา"},{k:"d",t:"ผลงานที่สวยจนคนชม"},{k:"e",t:"คอนเนคชั่นที่สร้างไว้"}] },
+  { q:"เพื่อนบรรยายคุณคำเดียว?", a:[{k:"a",t:"ครีเอทีฟ"},{k:"b",t:"มีระเบียบ"},{k:"c",t:"แอคทีฟ"},{k:"d",t:"มีสไตล์"},{k:"e",t:"เข้ากับคนง่าย"}] },
+  { q:"คุณทนกับอะไรได้น้อยสุด?", a:[{k:"a",t:"ความจำเจ ซ้ำๆ"},{k:"b",t:"ความวุ่นวาย ไม่มีแผน"},{k:"c",t:"การรอคอย ไม่ลงมือทำ"},{k:"d",t:"งานที่ดูเชย ไม่สวย"},{k:"e",t:"การอยู่คนเดียว"}] },
+  { q:"ถ้าได้เงินก้อนนึง คุณจะ?", a:[{k:"a",t:"ลงทุนกับไอเดียเสี่ยงๆ"},{k:"b",t:"วางแผนการเงินระยะยาว"},{k:"c",t:"ซื้ออุปกรณ์มาลุยงาน"},{k:"d",t:"ซื้อของสวยๆ ให้รางวัลตัวเอง"},{k:"e",t:"ชวนแก๊งค์ไปเที่ยว"}] },
+  { q:"พื้นที่ในฝันของคุณคือ?", a:[{k:"a",t:"สตูดิโอไอเดียรกๆ"},{k:"b",t:"ห้องทำงานที่ทุกอย่างเข้าที่"},{k:"c",t:"โรงงาน/เวิร์คช็อป"},{k:"d",t:"แกลเลอรี่ส่วนตัว"},{k:"e",t:"คาเฟ่ที่คนเยอะๆ"}] },
+  { q:"ตอนเครียด คุณฮีลใจด้วย?", a:[{k:"a",t:"ดูหนัง/ฟังเพลงแปลกใหม่"},{k:"b",t:"จัดห้อง/จัดไฟล์ในคอม"},{k:"c",t:"ออกกำลังกาย/ทำงานบ้าน"},{k:"d",t:"ช้อปิ้ง/แต่งตัว"},{k:"e",t:"นัดเพื่อนเม้าท์"}] },
+  { q:"เป้าหมาย 5 ปีข้างหน้า?", a:[{k:"a",t:"เป็นคนต้นคิดเทรนด์ใหม่"},{k:"b",t:"มีระบบธุรกิจของตัวเอง"},{k:"c",t:"เป็นคนที่ไว้ใจได้เรื่องงาน"},{k:"d",t:"มีผลงานเป็นที่ยอมรับ"},{k:"e",t:"มีคอมมูนิตี้ของตัวเอง"}] }
+];
+
+const results = {
+  a:{ name:"CONCEPT", color:"pink", icon:"💡", slogan:"แสงแห่งไอเดีย", desc:"คุณคือประกายแรกเริ่ม คุณเห็นภาพที่คนอื่นยังมองไม่เห็น หน้าที่คุณคือจุดไฟให้คนอื่น" },
+  b:{ name:"PLAN", color:"blue", icon:"🧠", slogan:"แสงแห่งโครงสร้าง", desc:"คุณคือสถาปนิก คุณเปลี่ยนความฝันให้เป็นสเต็ปที่จับต้องได้ โลกต้องการคนแบบคุณเพื่อไม่ให้หลงทาง" },
+  c:{ name:"EXECUTE", color:"yellow", icon:"⚡", slogan:"แสงแห่งการกระทำ", desc:"คุณคือพลังงาน คุณไม่พูดเยอะแต่ลงมือทำ คุณคือคนที่ทำให้เส้นชัยขยับเข้าใกล้ขึ้นทุกวัน" },
+  d:{ name:"DESIGN", color:"green", icon:"🎨", slogan:"แสงแห่งความงาม", desc:"คุณคือคนทำให้ทุกอย่างดูดี คุณเชื่อว่าความสวยงามคือพลัง คุณยกระดับทุกอย่างด้วยสุนทรียะ" },
+  e:{ name:"COMMUNICATE", color:"red", icon:"🔥", slogan:"แสงแห่งการเชื่อมต่อ", desc:"คุณคือหัวใจของกลุ่ม คุณทำให้คนมารวมกัน แชร์ไอเดีย และขับเคลื่อนไปด้วยกัน" }
+};
+
+let idx=0, scores={a:0,b:0,c:0,d:0,e:0};
+
+function startQuiz() { idx=0; scores={a:0,b:0,c:0,d:0,e:0}; switchState('quiz'); renderQ(); }
+function switchState(id) { document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+function renderQ() {
+  const q = questions[idx];
+  document.getElementById('qnum').textContent = `ข้อ ${idx+1}/10`;
+  document.getElementById('qtext').textContent = q.q;
+  document.getElementById('bar').style.width = `${(idx/10)*100}%`;
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  q.a.forEach(o=>{
+    const btn = document.createElement('button');
+    btn.className='option';
+    btn.textContent=o.t;
+    btn.onclick=()=>answer(o.k);
+    opts.appendChild(btn);
+  });
+}
+function answer(k) { scores[k]++; idx++; if(idx<questions.length) renderQ(); else showResult(); }
+function showResult() {
+  let maxScore = Math.max(...Object.values(scores)); // หาคะแนนสูงสุด
+  let winners = Object.keys(scores).filter(key => scores[key] === maxScore); // เก็บทุกสีที่เสมอ
+  let maxKey = winners[Math.floor(Math.random() * winners.length)]; // สุ่ม 1 สีจากกลุ่มที่เสมอ
+  const r = results[maxKey];
+  document.getElementById('result').innerHTML = `
+    <div class="result-card ${r.color}">
+      <div class="result-icon">${r.icon}</div>
+      <h2>${r.name}</h2>
+      <div class="slogan">${r.slogan}</div>
+      <p>${r.desc}</p>
+      <div class="outro-text">ออกไปตามหาแสงของคุณ</div>
+      <button class="btn primary" style="margin-top:16px;" onclick="startQuiz()">ทำอีกครั้ง</button>
+    </div>
+  `;
+  switchState('result');
+}
+</script>
+</body>
+</html>

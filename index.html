@@ -3,101 +3,123 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Neon Era Test - V.12.1</title>
+<title>Find Your Light</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;700;800&display=swap');
-:root {
-  --bg1:#050508; --bg2:#1a0a2a; --card:#0f0f1a; --border:#2a2a44; --text:#f0f0ff; --muted:#8a8ab8;
-  --pink:#ff2a8f; --blue:#2adfff; --yellow:#ffe600; --green:#2aff8f; --red:#ff4a2a;
+  :root { --pink: #FF00FF; --blue: #00FFFF; --yellow: #FFFF00; --green: #00FF00; --red: #FF0033; --black: #000; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { background: var(--black); color: #fff; font-family: 'Prompt', sans-serif; margin: 0; padding: 0; min-height: 100vh; overflow-x: hidden; position: relative; display: flex; align-items: center; justify-content: center; }
+  body::before {
+    content: '';
+    position: fixed; inset: -20%;
+    background: radial-gradient(ellipse at 30% 20%, rgba(255,0,255,0.4), transparent 60%),
+                radial-gradient(ellipse at 70% 80%, rgba(0,255,255,0.3), transparent 60%);
+    filter: blur(60px) opacity(0.4);
+    animation: auroraMove 20s ease-in-out infinite alternate;
+    z-index: -2;
+  }
+  @keyframes auroraMove {
+    0% { transform: translate(0, 0) scale(1) rotate(0deg); }
+    100% { transform: translate(2%, -2%) scale(1.1) rotate(1deg); }
+  }
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: 
+      linear-gradient(rgba(0,255,255,0.1) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,0,255,0.1) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: gridMove 10s linear infinite;
+    z-index: -1;
+    opacity: 0.3;
+  }
+  @keyframes gridMove {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(40px, 40px); }
+  }
+.container { width: 100%; max-width: 480px; padding: 24px 20px; }
+#landing {
+  width: 100%;
+  padding: 40px 30px;
+  border: 2px solid rgba(0,255,255,0.3);
+  border-radius: 24px;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 40px rgba(0,255,255,0.2), inset 0 0 20px rgba(255,0,255,0.1);
+  position: relative;
+  overflow: hidden;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-body{
-  font-family:'Prompt',system-ui,sans-serif; color:var(--text); min-height:100dvh;
-  display:flex; align-items:center; justify-content:center; padding:16px; overflow:hidden;
-  background:linear-gradient(180deg, var(--bg1), var(--bg2)); /* โครงสร้างเดิม */
+#landing::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--blue), transparent);
+  animation: scanLine 3s linear infinite;
 }
-/* 1. ADD: พื้นหลังไฟวิ่ง */
-body::before{
-  content:''; position:fixed; top:-50%; left:-50%; width:200%; height:200%;
-  background:conic-gradient(from 0deg, transparent, var(--pink), transparent, var(--blue), transparent, var(--yellow), transparent);
-  opacity:.07; animation:spin 30s linear infinite; z-index:-1;
+@keyframes scanLine {
+ 0% { left: -100%; }
+ 100% { left: 100%; }
 }
-@keyframes spin{to{transform:rotate(360deg)}}
-.app{
-  width:100%; max-width:560px; /* โครงสร้างเดิม */
-  background:rgba(15,15,26,.7); /* 2. ADD: Glassmorphism */
-  backdrop-filter:blur(16px);
-  border:1px solid var(--border); border-radius:24px; /* โครงสร้างเดิม */
-  box-shadow:0 0 50px rgba(42,223,255,.15), inset 0 0 0 1px rgba(255,255,255,.05); /* 2. ADD: Glow */
-  padding:28px; position:relative; overflow:hidden; z-index:1;
+h1 { font-size: 2.8em; font-weight: 900; margin: 0; letter-spacing: -1px; background: linear-gradient(90deg, var(--pink), var(--blue)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: glow 11.2s infinite alternate; text-align: center; }
+@keyframes glow { 
+ 0% { text-shadow: 0 0 5px var(--pink), 0 0 10px var(--blue); } 
+ 100% { text-shadow: 0 0 10px var(--blue), 0 0 20px var(--pink); } 
 }
-h1{
-  font-size:clamp(24px, 5vw, 32px); margin-bottom:8px; font-weight:800; text-align:center; /* โครงสร้างเดิม */
-  background:linear-gradient(90deg,var(--pink),var(--blue)); /* 2. ADD: ตัวหนังสือไล่สี */
-  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
-  filter:drop-shadow(0 0 10px rgba(42,223,255,.3)); /* 2. ADD: Glow ตัวหนังสือ */
+.progress { text-align: center; color: #888; margin-bottom: 15px; font-weight: 700; font-size: 1.3em; }
+.progress-bar { height: 8px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; margin-bottom: 25px; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--pink), var(--blue), var(--yellow), var(--green), var(--red)); transition: width 00.6s cubic-bezier(0.22, 1, 0.36, 1); }
+.card { 
+  background: rgba(17,17,17,0.95); padding: 28px 24px; margin: 20px 0; 
+  border-radius: 20px; position: relative; z-index: 1; 
+  overflow: hidden; backdrop-filter: blur(10px);
 }
-.sub{color:var(--muted); margin-bottom:24px; text-align:center; font-size:14px} /* โครงสร้างเดิม */
-.screen{display:none; position:relative; z-index:1}.screen.active{display:block; animation:fadeIn.4s ease} /* โครงสร้างเดิม */
-@keyframes fadeIn{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:none}}
-.btn{width:100%; padding:16px; border-radius:14px; border:1px solid var(--border); background:#15152a; color:var(--text); font-size:16px; font-weight:700; cursor:pointer; transition:.2s} /* โครงสร้างเดิม */
-.btn.primary{
-  background:linear-gradient(90deg, var(--pink), var(--blue)); border:none; /* โครงสร้างเดิม */
-  box-shadow:0 0 20px rgba(42,223,255,.3); /* 2. ADD: Glow */
+.card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    padding: 3px;
+    background: linear-gradient(90deg, var(--pink), var(--blue), var(--yellow), var(--green), var(--red), var(--pink));
+    background-size: 300% 100%;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: ledMove 3s linear infinite;
 }
-.btn.primary:hover{box-shadow:0 0 30px rgba(42,223,255,.5); transform:translateY(-2px)}
-/* 3. ADD: ปุ่มคำถามมีแสงวิ่ง */
-.option{
-  display:block; width:100%; text-align:left; padding:16px; margin:12px 0; border-radius:14px; /* โครงสร้างเดิม */
-  background:#15152a; border:1px solid var(--border); color:var(--text); font-size:16px; cursor:pointer;
-  transition:.2s; position:relative; overflow:hidden; /* โครงสร้างเดิม */
+@keyframes ledMove {
+ 0% { background-position: 0% 50%; }
+ 100% { background-position: 300% 50%; }
 }
-.option::before{ /* 3. ADD: แสงวิ่ง */
-  content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent); transition:left.5s;
+h2 { font-size: 1.8em; font-weight: 700; margin: 0 0 25px; line-height: 1.4; text-align: center; }
+.btn { 
+  display: block; width: 100%; margin: 14px 0; padding: 18px; 
+  background: rgba(30,30,30,0.8); border: 2px solid rgba(255,255,255,0.1); 
+  color: #fff; border-radius: 16px; font-size: 1.1em; 
+  font-family: 'Prompt', sans-serif; font-weight: 700; cursor: pointer; 
+  transition: all 0.3s; text-align: center; position: relative; z-index: 2;
 }
-.option:hover::before{left:100%} /* 3. ADD: แสงวิ่งตอน hover */
-.option:hover{border-color:var(--blue); box-shadow:0 0 15px rgba(42,223,255,.2); transform:translateX(5px)}
-.qhead{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-weight:700} /* โครงสร้างเดิม */
-.progress{height:8px; background:#1a1a2a; border-radius:99px; overflow:hidden; margin-bottom:20px; border:1px solid var(--border)} /* โครงสร้างเดิม + Add Border */
-.bar{height:100%; width:0%; background:linear-gradient(90deg, var(--pink), var(--blue), var(--yellow)); box-shadow:0 0 10px var(--blue); transition:width.4s ease} /* 2. ADD: Glow แถบ */
-#qtext{font-size:20px; font-weight:700; margin-bottom:20px; text-shadow:0 0 8px rgba(42,223,255,.5)} /* 2. ADD: Glow คำถาม */
-.result-card{border:1px solid var(--border); border-radius:20px; padding:24px; background:#0f0f1a; text-align:center; position:relative; overflow:hidden} /* โครงสร้างเดิม */
-.result-card::before{content:''; position:absolute; top:0; left:0; right:0; height:4px; background:var(--color); box-shadow:0 0 20px var(--color)} /* 2. ADD: Glow ขอบบน */
-.result-icon{font-size:56px; margin-bottom:12px; filter:drop-shadow(0 0 15px var(--color))} /* 2. ADD: Glow ไอคอน */
-.result-card h2{margin-bottom:8px; font-size:28px} /* โครงสร้างเดิม */
-.slogan{color:var(--color); font-weight:800; font-size:18px; margin-bottom:12px; text-shadow:0 0 10px var(--color)} /* 2. ADD: Glow สโลแกน */
-.pink{--color:var(--pink)}.blue{--color:var(--blue)}.yellow{--color:var(--yellow)}.green{--color:var(--green)}.red{--color:var(--red)}
-.footer{display:none} /* ซ่อน footer เดิมให้ดูเต็มจอขึ้น */
-</style>
-</head>
-<body>
-<div class="app">
-  <div id="start" class="screen active">
-    <h1>NEON ERA TEST ✨</h1>
-    <div class="sub">10 คำถาม สู่แสงของคุณในยุค Neon</div>
-    <button class="btn primary" onclick="startQuiz()">เริ่มทดสอบ</button>
-  </div>
-
-  <div id="quiz" class="screen">
-    <div class="qhead"><div id="qnum" style="color:var(--muted); font-size:14px;">ข้อ 1/10</div></div>
-    <div class="progress"><div id="bar" class="bar"></div></div>
-    <div id="qtext" style="font-size:20px; font-weight:700; margin-bottom:20px;"></div>
-    <div id="options"></div>
-  </div>
-
-  <div id="result" class="screen"></div>
-</div>
-
-<script>
-const questions=[{q:"เจอโจทย์ใหม่ คุณจะเริ่มยังไง?",a:[{k:"a",t:"จินตนาการภาพใหญ่ก่อน"},{k:"b",t:"วางแผนสเต็ป 1-2-3"},{k:"c",t:"ลองทำเลย เดี๋ยวรู้เอง"},{k:"d",t:"หาดีไซน์/เรฟมาสวยๆ"},{k:"e",t:"ชวนทีมมาคุยก่อน"}]},{q:"ตอนมีเวลา 1 ชม.ว่าง คุณเลือก?",a:[{k:"a",t:"คิดคอนเซปต์โปรเจกต์ใหม่"},{k:"b",t:"จัดตาราง/To-do List"},{k:"c",t:"ทำของที่ค้างให้เสร็จ"},{k:"d",t:"แต่งรูป/จัด Moodboard"},{k:"e",t:"โทรหาเพื่อน/อัปสตอรี่"}]},{q:"ถ้างานพลาด คุณรับมือแบบไหน?",a:[{k:"a",t:"เปลี่ยนมุมมอง หาไอเดียใหม่"},{k:"b",t:"เช็คจุดผิด แล้วแก้ระบบ"},{k:"c",t:"ลุยแก้หน้างานทันที"},{k:"d",t:"ทำใหม่ให้สวยกว่าเดิม"},{k:"e",t:"ปรึกษา/ขอโทษคนอื่นก่อน"}]},{q:"สิ่งที่คุณภูมิใจที่สุดคือ?",a:[{k:"a",t:"ไอเดียที่ไม่มีใครคิด"},{k:"b",t:"ระบบที่เป๊ะและยั่งยืน"},{k:"c",t:"งานที่ทำเสร็จทันเวลา"},{k:"d",t:"ผลงานที่สวยจนคนชม"},{k:"e",t:"คอนเนคชั่นที่สร้างไว้"}]},{q:"เพื่อนบรรยายคุณคำเดียว?",a:[{k:"a",t:"ครีเอทีฟ"},{k:"b",t:"มีระเบียบ"},{k:"c",t:"แอคทีฟ"},{k:"d",t:"มีสไตล์"},{k:"e",t:"เข้ากับคนง่าย"}]},{q:"คุณทนกับอะไรได้น้อยสุด?",a:[{k:"a",t:"ความจำเจ ซ้ำๆ"},{k:"b",t:"ความวุ่นวาย ไม่มีแผน"},{k:"c",t:"การรอคอย ไม่ลงมือทำ"},{k:"d",t:"งานที่ดูเชย ไม่สวย"},{k:"e",t:"การอยู่คนเดียว"}]},{q:"ถ้าได้เงินก้อนนึง คุณจะ?",a:[{k:"a",t:"ลงทุนกับไอเดียเสี่ยงๆ"},{k:"b",t:"วางแผนการเงินระยะยาว"},{k:"c",t:"ซื้ออุปกรณ์มาลุยงาน"},{k:"d",t:"ซื้อของสวยๆ ให้รางวัลตัวเอง"},{k:"e",t:"ชวนแก๊งค์ไปเที่ยว"}]},{q:"พื้นที่ในฝันของคุณคือ?",a:[{k:"a",t:"สตูดิโอไอเดียรกๆ"},{k:"b",t:"ห้องทำงานที่ทุกอย่างเข้าที่"},{k:"c",t:"โรงงาน/เวิร์คช็อป"},{k:"d",t:"แกลเลอรี่ส่วนตัว"},{k:"e",t:"คาเฟ่ที่คนเยอะๆ"}]},{q:"ตอนเครียด คุณฮีลใจด้วย?",a:[{k:"a",t:"ดูหนัง/ฟังเพลงแปลกใหม่"},{k:"b",t:"จัดห้อง/จัดไฟล์ในคอม"},{k:"c",t:"ออกกำลังกาย/ทำงานบ้าน"},{k:"d",t:"ช้อปิ้ง/แต่งตัว"},{k:"e",t:"นัดเพื่อนเม้าท์"}]},{q:"เป้าหมาย 5 ปีข้างหน้า?",a:[{k:"a",t:"เป็นคนต้นคิดเทรนด์ใหม่"},{k:"b",t:"มีระบบธุรกิจของตัวเอง"},{k:"c",t:"เป็นคนที่ไว้ใจได้เรื่องงาน"},{k:"d",t:"มีผลงานเป็นที่ยอมรับ"},{k:"e",t:"มีคอมมูนิตี้ของตัวเอง"}]}];
-const results={a:{name:"CONCEPT",color:"pink",icon:"💡",slogan:"แสงแห่งไอเดีย",desc:"คุณคือประกายแรกเริ่ม คุณเห็นภาพที่คนอื่นยังมองไม่เห็น หน้าที่คุณคือจุดไฟให้คนอื่น"},b:{name:"PLAN",color:"blue",icon:"🧠",slogan:"แสงแห่งโครงสร้าง",desc:"คุณคือสถาปนิก คุณเปลี่ยนความฝันให้เป็นสเต็ปที่จับต้องได้ โลกต้องการคนแบบคุณเพื่อไม่ให้หลงทาง"},c:{name:"EXECUTE",color:"yellow",icon:"⚡",slogan:"แสงแห่งการกระทำ",desc:"คุณคือพลังงาน คุณไม่พูดเยอะแต่ลงมือทำ คุณคือคนที่ทำให้เส้นชัยขยับเข้าใกล้ขึ้นทุกวัน"},d:{name:"DESIGN",color:"green",icon:"🎨",slogan:"แสงแห่งความงาม",desc:"คุณคือคนทำให้ทุกอย่างดูดี คุณเชื่อว่าความสวยงามคือพลัง คุณยกระดับทุกอย่างด้วยสุนทรียะ"},e:{name:"COMMUNICATE",color:"red",icon:"🔥",slogan:"แสงแห่งการเชื่อมต่อ",desc:"คุณคือหัวใจของกลุ่ม คุณทำให้คนมารวมกัน แชร์ไอเดีย และขับเคลื่อนไปด้วยกัน"}};
-let idx=0,scores={a:0,b:0,c:0,d:0,e:0};
-function startQuiz(){idx=0;scores={a:0,b:0,c:0,d:0,e:0};switchState('quiz');renderQ();}
-function switchState(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
-function renderQ(){const q=questions[idx];document.getElementById('qnum').textContent=`ข้อ ${idx+1}/10`;document.getElementById('qtext').textContent=q.q;document.getElementById('bar').style.width=`${(idx/10)*100}%`;const opts=document.getElementById('options');opts.innerHTML='';q.a.forEach(o=>{const btn=document.createElement('button');btn.className='option';btn.textContent=o.t;btn.onclick=()=>answer(o.k);opts.appendChild(btn);});}
-function answer(k){scores[k]++;idx++;if(idx<questions.length)renderQ();else showResult();}
-function showResult(){let maxScore=Math.max(...Object.values(scores));let winners=Object.keys(scores).filter(key=>scores[key]===maxScore);let maxKey=winners[Math.floor(Math.random()*winners.length)];const r=results[maxKey];document.getElementById('result').innerHTML=`<div class="result-card ${r.color}"><div class="result-icon">${r.icon}</div><h2>${r.name}</h2><div class="slogan">${r.slogan}</div><p>${r.desc}</p><button class="btn primary" style="margin-top:16px;" onclick="startQuiz()">ทำอีกครั้ง</button></div>`;switchState('result');}
-</script>
-</body>
-</html>
+.btn:hover { 
+  background: rgba(50,50,50,0.9); transform: translateY(-2px); 
+  box-shadow: 0 0 25px rgba(0,255,255,0.4); border-color: var(--blue); 
+}
+.btn-main { background: #fff; color: #000; border: none; font-size: 1.2em; margin: 30px auto 0; font-weight: 700; box-shadow: 0 4px 20px rgba(255,255,255,0.2); text-align: center; padding: 14px 40px; width: auto; border-radius: 25px; }
+.btn-main:hover { transform: scale(1.05); box-shadow: 0 0 30px var(--blue); }
+.state { display: none; opacity: 0; transition: opacity 00.5s; }
+.state.active { display: block; animation: fadeIn 0.5s forwards; }
+@keyframes fadeIn { 
+ 0% { opacity: 0; transform: scale(0.95); }
+ 100% { opacity: 1; transform: scale(1); }
+}
+@keyframes slideIn { 
+ 0% { opacity: 0; transform: translateX(20px); }
+ 100% { opacity: 1; transform: translateX(0); }
+}
+.slogan { font-size: 1em; color: #aaa; font-weight: 600; letter-spacing: 1px; margin-bottom: 15px; text-transform: uppercase; text-align: center; }
+p { color: #ddd; font-size: 1.05em; line-height: 1.6; text-align: center; }
+.result-card { 
+  padding: 40px 20px 25px; border-radius: 28px; text-align: center; 
+  background: rgba(17,17,17,0.95); position: relative; animation: popIn 0.6s;
+  border: 3px solid currentColor;
+  box-shadow: 0 0 50px currentColor, inset 0 0 30px rgba(255,255,255,0.05);
+  backdrop-filter
